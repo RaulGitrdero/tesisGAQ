@@ -1,0 +1,18 @@
+# Datos confidenciales de GAQ: no se versionan
+*.zip
+*.xlsx
+*.xls
+_zip_extract/
+gaq_etl/data/raw/*
+!gaq_etl/data/raw/.gitkeep
+gaq_etl/data/processed/*
+!gaq_etl/data/processed/.gitkeep
+gaq_etl/data/catalogo/*.csv
+*.db
+*.log
+
+# Python y temporales
+__pycache__/
+*.pyc
+~$*
+.DS_Store

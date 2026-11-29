@@ -1,0 +1,28 @@
+# Mapa de archivos — gaq_etl
+
+- `README.md` — descripción del pipeline, uso, catálogo maestro y alcance; actualizarlo cuando cambie el flujo o el alcance.
+- `filemap.md` — este mapa; actualizarlo al agregar, mover o borrar archivos.
+- `requirements.txt` — dependencias del ETL (solo openpyxl); tocarlo solo si el ETL necesita otra biblioteca.
+- `run_etl.py` — punto de entrada (`py run_etl.py [--force] [--no-csv]`) e impresión del resumen final; tocarlo para nuevas opciones de línea de comandos.
+- `pipeline.py` — orquestación: catálogo -> fuentes Excel -> bitácora -> cobertura; decisión de reproceso (`debe_procesar`); tocarlo al agregar fuentes o cambiar el orden de carga.
+- `config.py` — rutas, patrones de nombre de archivo, archivos del catálogo y tablas por fuente; tocarlo cuando GAQ mande un reporte nuevo o cambie una ruta.
+- `extractors.py` — lectura de cada Excel de GAQ (openpyxl); tocarlo solo si GAQ cambia la estructura de un reporte.
+- `loaders.py` — creación/migración del esquema, carga de cada fuente, resolución de llaves y `cobertura_llaves`; tocarlo al cambiar cómo se cargan las tablas.
+- `catalogo_loader.py` — lectura tipada de los CSV del catálogo, normalización de granjas previas, carga de granja/parvada_ciclo/lote_catalogo/puente; tocarlo si cambian las columnas de los CSV del catálogo.
+- `llaves.py` — funciones de llaves (granja_clave, parvada_codigo, caseta_codigo, norm_kz, norm_sexo); tocarlo solo junto con `tools/build_catalogo.py` para no romper la equivalencia.
+- `utils.py` — búsqueda de archivos por patrón, hash MD5, limpieza de celdas, logger; rara vez se toca.
+- `schema.sql` — DDL de las 23 tablas y 2 vistas (SQLite, portable a PostgreSQL); tocarlo al agregar tablas/columnas (y agregar la columna también en `loaders.COLUMNAS_MIGRACION`).
+- `tools/build_catalogo.py` — genera los CSV del catálogo desde el Excel BD_POLLO y los CSV de incubación (requiere pandas, no forma parte del ETL); correrlo cuando haya un Excel nuevo de GAQ.
+- `tests/` — pruebas unittest sin Excel ni pandas (`py -m unittest discover -s tests -v`); correrlas tras cualquier cambio.
+- `tests/_base.py` — utilidades de prueba y construcción de datos sintéticos de bd_pollo desde los CSV.
+- `tests/test_llaves.py` — equivalencia de llaves contra `bd_con_llaves.csv` (24,606 filas).
+- `tests/test_catalogo.py` — carga del catálogo: conteos, FK, idempotencia, omisión por hash.
+- `tests/test_bd_pollo.py` — carga de bd_pollo con datos sintéticos y cobertura de llaves.
+- `tests/test_pipeline.py` — reproceso de bd_pollo cuando cambia el catálogo (unitario y extremo a extremo).
+- `tests/test_migracion.py` — migración de una gaq.db creada con el esquema original.
+- `tests/fixtures/schema_original.sql` — copia del esquema anterior al catálogo, usada solo por la prueba de migración; no editar.
+- `data/raw/` — aquí se copian los .xlsx de GAQ; no se versionan los datos.
+- `data/catalogo/` — los 5 CSV del catálogo maestro + `bd_con_llaves.csv` (solo QA/pruebas); se reemplazan al regenerar el catálogo.
+- `data/processed/` — CSV exportados por el pipeline (uno por tabla); se regeneran en cada corrida, no editar a mano.
+- `gaq.db` — base SQLite generada por el pipeline; se puede borrar y reconstruir con `py run_etl.py --force`.
+- `etl_run.log` — bitácora legible de las corridas; se puede borrar.
